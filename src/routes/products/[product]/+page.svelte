@@ -1,12 +1,38 @@
 <script>
 	import Button from '$lib/components/ui/button/button.svelte';
 	import * as Carousel from '$lib/components/ui/carousel/index.js';
+	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
+	import { cart } from '$lib/stores/cart.js';
 
   let selectedColor = $state(0);
   let selectedSize = $state(0);
   let currentIndex = $state(0);
 
   let sizes = ['S', 'M', 'L'];
+
+  // minimal product meta (replace with real data if you fetch product info)
+  function getProductMeta() {
+    const id = $page.params?.product ?? 'unknown';
+    return {
+      id,
+      name: 'Product Name', // matches the UI text; replace if you have fetched product data
+      price: 49.99,
+      image: 'https://via.placeholder.com/240?text=Product' // shown in cart
+    };
+  }
+
+  // Add to bag: create variant using color & size so different variants are tracked separately
+  function addToBag() {
+    const meta = getProductMeta();
+    const variant = `${meta.id}::c${selectedColor}::s${selectedSize}`;
+    cart.addItem({ variant, id: meta.id, name: meta.name, price: meta.price, image: meta.image });
+  }
+
+  // optional helper
+  function formatCurrency(n) {
+    return n.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+  }
 </script>
 
 <div class="relative min-h-dvh w-full flex flex-col md:flex-row mt-16">
@@ -81,7 +107,7 @@
 					</button>
 				{/each}
 			</div>
-      <Button class="mt-6 w-full rounded-none font-light text-lg h-12">
+      <Button class="mt-6 w-full rounded-none font-light text-lg h-12" onclick={addToBag}>
         Add to Bag
       </Button>
 		</div>
